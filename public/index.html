@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatNLG — Nagy László Gimnázium</title>
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Title Bar (Teams style) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <img src="/assets/icon.svg" alt="ChatNLG" class="brand-logo" />
+          <div class="brand-text">
+            <span class="brand-name">ChatNLG</span>
+            <span class="brand-school">Nagy László Gimnázium</span>
+          </div>
+        </div>
+        <div class="nav-history">
+          <button id="btn-back" class="icon-btn" title="Back" disabled>‹</button>
+          <button id="btn-fwd" class="icon-btn" title="Forward" disabled>›</button>
+        </div>
+      </div>
+
+      <div class="topbar-search">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input id="global-search" type="text" placeholder="Search people (@nlgbp.hu), teams, posts, sheets (Ctrl+G)" autocomplete="off" />
+          <div id="search-dropdown" class="search-dropdown hidden"></div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="live-pill" class="live-pill" title="Real-time sync active">
+          <span class="live-dot"></span> Live
+        </div>
+        <button id="btn-role-switch" class="role-switch-btn" title="Switch account / Sign in">
+          <span id="current-avatar" class="avatar sm">NJ</span>
+          <div class="user-meta">
+            <span id="current-name" class="user-name">Nagy János</span>
+            <span id="current-role-badge" class="role-tag">Student · 11.B</span>
+          </div>
+          <span class="caret">▾</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="workspace">
+      <!-- Left App Rail -->
+      <nav class="rail" aria-label="Main navigation">
+        <button class="rail-btn" data-view="activity" title="Activity">
+          <svg viewBox="0 0 24 24" class="rail-icon"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5-6.7V3a2 2 0 1 0-4 0v1.3A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>
+          <span>Activity</span>
+        </button>
+        <button class="rail-btn" data-view="chat" title="Chat">
+          <svg viewBox="0 0 24 24" class="rail-icon"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 2-2Z"/></svg>
+          <span>Chat</span>
+          <span id="chat-badge" class="rail-badge hidden">0</span>
+        </button>
+        <button class="rail-btn active" data-view="teams" title="Teams">
+          <svg viewBox="0 0 24 24" class="rail-icon"><path d="M16 11a3 3 0 1 0-2.99-3A3 3 0 0 0 16 11Zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm0 2c-2.67 0-8 1.34-8 4v3h10v-3c0-1.15.45-2.18 1.2-3.04A11.3 11.3 0 0 0 8 13Zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45v3.5h7v-3c0-2.66-5.33-4-8-4Z"/></svg>
+          <span>Teams</span>
+        </button>
+        <button class="rail-btn" data-view="sheets" title="Whiteboard & Sheets">
+          <svg viewBox="0 0 24 24" class="rail-icon"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6l2 3h-2l-2-3-2 3H8l2-3H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 4v7h12V7H6Z"/></svg>
+          <span>Boards</span>
+        </button>
+        <button class="rail-btn" data-view="directory" title="NLG Directory (@nlgbp.hu)">
+          <svg viewBox="0 0 24 24" class="rail-icon"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.42 0-8 2.24-8 5v2h16v-2c0-2.76-3.58-5-8-5Z"/></svg>
+          <span>Directory</span>
+        </button>
+        <div class="rail-spacer"></div>
+        <button id="btn-rail-studio" class="rail-btn" title="Quick Open Studio">
+          <svg viewBox="0 0 24 24" class="rail-icon"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25Zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/></svg>
+          <span>New Sheet</span>
+        </button>
+      </nav>
+
+      <!-- Dynamic Content Host -->
+      <main id="main-content" class="main-content"></main>
+    </div>
+  </div>
+
+  <!-- Studio Overlay (Whiteboard / Graph Calculator / Blank / Lined / Squared) -->
+  <div id="studio-overlay" class="studio-overlay hidden" role="dialog" aria-modal="true">
+    <div class="studio-topbar">
+      <div class="studio-left">
+        <button id="studio-close" class="btn btn-ghost">← Back to ChatNLG</button>
+        <input id="studio-title" class="studio-title-input" type="text" placeholder="Sheet title..." />
+        <span id="studio-mode-pill" class="pill">Whiteboard</span>
+        <span id="studio-readonly-pill" class="pill pill-warn hidden">Teacher Sheet (Read-Only View)</span>
+      </div>
+      <div class="studio-actions">
+        <button id="studio-clone-btn" class="btn btn-secondary hidden">Make My Copy</button>
+        <button id="studio-export-btn" class="btn btn-secondary">Export PNG</button>
+        <button id="studio-save-btn" class="btn btn-secondary">Save</button>
+        <button id="studio-publish-btn" class="btn btn-primary">Post to Team</button>
+      </div>
+    </div>
+
+    <div class="studio-body">
+      <!-- Left Tool Dock -->
+      <aside id="studio-toolbar" class="studio-toolbar">
+        <div class="tool-group">
+          <div class="tool-label">Tools</div>
+          <button class="tool-btn active" data-tool="pen" title="Pen">✏️ Pen</button>
+          <button class="tool-btn" data-tool="highlighter" title="Highlighter">🖍️ Highlight</button>
+          <button class="tool-btn" data-tool="eraser" title="Eraser">🧽 Eraser</button>
+          <button class="tool-btn" data-tool="line" title="Line">╱ Line</button>
+          <button class="tool-btn" data-tool="arrow" title="Arrow">↗ Arrow</button>
+          <button class="tool-btn" data-tool="rect" title="Rectangle">▭ Box</button>
+          <button class="tool-btn" data-tool="circle" title="Circle">◯ Circle</button>
+          <button class="tool-btn" data-tool="text" title="Add Text Note">T Text Note</button>
+          <button class="tool-btn" data-tool="pan" title="Inspect / Pan Graph">✋ Pan/Trace</button>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-label">Color</div>
+          <div id="color-swatches" class="color-swatches"></div>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-label">Stroke: <span id="stroke-val">3</span>px</div>
+          <input id="stroke-size" type="range" min="1" max="16" value="3" />
+        </div>
+
+        <div class="tool-group row-btns">
+          <button id="studio-undo" class="btn btn-sm btn-secondary">↩ Undo</button>
+          <button id="studio-redo" class="btn btn-sm btn-secondary">↪ Redo</button>
+        </div>
+        <button id="studio-clear" class="btn btn-sm btn-danger-ghost">Clear Drawing</button>
+      </aside>
+
+      <!-- Center Canvas + Page Tabs -->
+      <div class="studio-stage-wrap">
+        <div class="studio-page-bar">
+          <div id="studio-pages-tabs" class="page-tabs"></div>
+          <div id="studio-add-page-controls" class="add-page-controls">
+            <select id="add-page-type" class="select-sm">
+              <option value="whiteboard">+ Whiteboard</option>
+              <option value="graph">+ Graph Page</option>
+              <option value="squared">+ Squared (Kockás)</option>
+              <option value="lined">+ Lined (Vonalas)</option>
+              <option value="blank">+ Blank (Sima)</option>
+            </select>
+            <button id="btn-add-page" class="btn btn-sm btn-secondary">Add Page</button>
+          </div>
+        </div>
+
+        <div id="canvas-stage" class="canvas-stage">
+          <canvas id="studio-canvas"></canvas>
+          <div id="notes-layer" class="notes-layer"></div>
+          <div id="graph-readout" class="graph-readout hidden"></div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Graph Calculator Controls (shown on graph pages) -->
+      <aside id="graph-panel" class="graph-panel hidden">
+        <div class="panel-header">
+          <h3>Graph Calculator</h3>
+          <button id="btn-reset-view" class="btn btn-sm btn-secondary">Reset View</button>
+        </div>
+
+        <div class="graph-section">
+          <div class="tool-label">Functions f(x)</div>
+          <div id="graph-fn-list" class="graph-fn-list"></div>
+          <div class="fn-add-row">
+            <input id="new-fn-input" type="text" placeholder="e.g. sin(x)*2, x^2-4" />
+            <button id="btn-add-fn" class="btn btn-sm btn-primary">Plot</button>
+          </div>
+          <div class="hint-text">Supports: +, -, *, /, ^, sin, cos, tan, sqrt, abs, ln, log, exp, pi, e</div>
+        </div>
+
+        <div class="graph-section">
+          <div class="tool-label">Window Bounds</div>
+          <div class="bounds-grid">
+            <label>X min <input id="g-xmin" type="number" step="1" /></label>
+            <label>X max <input id="g-xmax" type="number" step="1" /></label>
+            <label>Y min <input id="g-ymin" type="number" step="1" /></label>
+            <label>Y max <input id="g-ymax" type="number" step="1" /></label>
+          </div>
+          <label class="checkbox-row">
+            <input id="g-grid" type="checkbox" checked /> Show coordinate grid
+          </label>
+        </div>
+
+        <div class="graph-section">
+          <div class="tool-label">Evaluate at x =</div>
+          <div class="fn-add-row">
+            <input id="eval-x-input" type="number" step="0.5" value="2" />
+            <button id="btn-eval-x" class="btn btn-sm btn-secondary">Calculate</button>
+          </div>
+          <div id="eval-results" class="eval-results"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal Host -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal-card" class="modal-card"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

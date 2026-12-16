@@ -1,0 +1,11 @@
+{
+  "name": "chatnlg",
+  "version": "1.0.0",
+  "description": "ChatNLG - Local Microsoft Teams representation for Nagy Laszlo Gimnazium",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/api.test.js"
+  }
+}
